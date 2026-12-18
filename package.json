@@ -1,0 +1,383 @@
+{
+  "name": "codre",
+  "displayName": "Codre – AI code reading & review",
+  "description": "Procházení kódu a review změn s vysvětlením, hodnocením a refaktoringem od Claude.",
+  "version": "0.1.0",
+  "publisher": "codre",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codre",
+          "title": "Codre",
+          "icon": "media/codre.svg"
+        }
+      ]
+    },
+    "views": {
+      "codre": [
+        {
+          "id": "codre.files",
+          "name": "Soubory"
+        },
+        {
+          "id": "codre.panel",
+          "name": "Vysvětlení",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "codre.modeBrowse",
+        "title": "Režim: Procházení",
+        "category": "Codre",
+        "icon": "$(book)"
+      },
+      {
+        "command": "codre.modeChanges",
+        "title": "Režim: Změny",
+        "category": "Codre",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "codre.setBaseRef",
+        "title": "Nastavit základ pro změny (base ref)",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.refreshFiles",
+        "title": "Obnovit",
+        "category": "Codre",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codre.explainFile",
+        "title": "Vysvětlit soubor",
+        "category": "Codre",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "codre.explainFileFresh",
+        "title": "Vysvětlit soubor znovu",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.explainSelection",
+        "title": "Vysvětlit výběr",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.evaluateSelection",
+        "title": "Ohodnotit výběr",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.evaluateFile",
+        "title": "Ohodnotit soubor",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.refactorSelection",
+        "title": "Refaktorovat výběr",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.refactorFile",
+        "title": "Refaktorovat soubor",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.askSelection",
+        "title": "Zeptat se na výběr",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.chatReply",
+        "title": "Odeslat",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.toggleReviewed",
+        "title": "Přepnout zreviewováno",
+        "category": "Codre",
+        "icon": "$(check)"
+      },
+      {
+        "command": "codre.openDiff",
+        "title": "Otevřít diff",
+        "category": "Codre",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "codre.clearDiagnostics",
+        "title": "Smazat nálezy",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.setApiKey",
+        "title": "Nastavit Anthropic API klíč",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.deleteThread",
+        "title": "Smazat vlákno",
+        "category": "Codre",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "codre.reveal",
+        "title": "Přejít na řádek",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.gitnexusAnalyze",
+        "title": "Zaindexovat repozitář přes GitNexus",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.forbidPattern",
+        "title": "Zakázat vzor…",
+        "category": "Codre"
+      },
+      {
+        "command": "codre.scanRules",
+        "title": "Zkontrolovat zakázané vzory",
+        "category": "Codre"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "codre.editor",
+        "label": "Codre"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "codre.editor",
+          "group": "1_codre"
+        }
+      ],
+      "codre.editor": [
+        {
+          "command": "codre.explainSelection",
+          "when": "editorHasSelection",
+          "group": "1@1"
+        },
+        {
+          "command": "codre.evaluateSelection",
+          "when": "editorHasSelection",
+          "group": "1@2"
+        },
+        {
+          "command": "codre.refactorSelection",
+          "when": "editorHasSelection",
+          "group": "1@3"
+        },
+        {
+          "command": "codre.askSelection",
+          "when": "editorHasSelection",
+          "group": "1@4"
+        },
+        {
+          "command": "codre.explainFile",
+          "group": "2@1"
+        },
+        {
+          "command": "codre.evaluateFile",
+          "group": "2@2"
+        },
+        {
+          "command": "codre.refactorFile",
+          "group": "2@3"
+        },
+        {
+          "command": "codre.forbidPattern",
+          "when": "editorHasSelection",
+          "group": "3@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "codre.modeBrowse",
+          "when": "view == codre.files && codre.mode == changes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codre.modeChanges",
+          "when": "view == codre.files && codre.mode == browse",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codre.refreshFiles",
+          "when": "view == codre.files",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codre.setBaseRef",
+          "when": "view == codre.files && codre.mode == changes"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "codre.toggleReviewed",
+          "when": "view == codre.files && viewItem =~ /changed/",
+          "group": "inline@1"
+        },
+        {
+          "command": "codre.openDiff",
+          "when": "view == codre.files && viewItem =~ /changed/",
+          "group": "inline@2"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "codre.chatReply",
+          "when": "commentController == codre",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codre.chatReply",
+          "when": "false"
+        },
+        {
+          "command": "codre.toggleReviewed",
+          "when": "false"
+        },
+        {
+          "command": "codre.openDiff",
+          "when": "false"
+        },
+        {
+          "command": "codre.deleteThread",
+          "when": "false"
+        },
+        {
+          "command": "codre.reveal",
+          "when": "false"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "codre.deleteThread",
+          "when": "commentController == codre",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codre",
+      "properties": {
+        "codre.backend": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "claude-code",
+            "api"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "Claude Code, pokud je nainstalovaný, jinak API",
+            "Lokální Claude Code (claude -p) – přihlášení Claude Code, bez API klíče",
+            "Přímo Claude API (API klíč nebo ant auth login)"
+          ],
+          "description": "Kudy volat model."
+        },
+        "codre.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "Cesta ke Claude Code (prázdné = PATH nebo ~/.local/bin/claude)."
+        },
+        "codre.model": {
+          "type": "string",
+          "default": "claude-opus-5-5",
+          "description": "Model Claude."
+        },
+        "codre.effort": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "default": "high",
+          "description": "Úsilí modelu (output_config.effort)."
+        },
+        "codre.language": {
+          "type": "string",
+          "default": "čeština",
+          "description": "Jazyk odpovědí."
+        },
+        "codre.baseRef": {
+          "type": "string",
+          "default": "",
+          "description": "Základ pro režim Změny (prázdné = merge-base s origin/main, main nebo master)."
+        },
+        "codre.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Zobrazit Explain · Evaluate nad funkcemi a třídami."
+        },
+        "codre.autoExplain": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automaticky vysvětlit soubor při otevření, pokud ještě nemá uložené vysvětlení (stojí tokeny)."
+        },
+        "codre.gitnexus": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "description": "Použít GitNexus (dosah změny) pro Refactor, pokud je nainstalovaný. Když repozitář nemá index, Codre nabídne `gitnexus analyze`."
+        },
+        "codre.gitnexusPath": {
+          "type": "string",
+          "default": "gitnexus",
+          "description": "Cesta ke spustitelnému gitnexus."
+        },
+        "codre.opengrepPath": {
+          "type": "string",
+          "default": "",
+          "description": "Cesta k opengrep (prázdné = PATH, ~/.local/bin nebo ~/.opengrep/cli/latest)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "marked": "^18.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.95.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
